@@ -1,0 +1,55 @@
+@model GardenShop.Models.Address
+@{
+    ViewData["Title"] = "Добавить адрес";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title">Добавить адрес доставки</h2>
+                    <form asp-action="AddAddress" method="post">
+                        <div class="mb-3">
+                            <label asp-for="Street" class="form-label">Улица</label>
+                            <input asp-for="Street" class="form-control" required />
+                            <span asp-validation-for="Street" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="City" class="form-label">Город</label>
+                            <input asp-for="City" class="form-control" required />
+                            <span asp-validation-for="City" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Region" class="form-label">Регион</label>
+                            <input asp-for="Region" class="form-control" required />
+                            <span asp-validation-for="Region" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="PostalCode" class="form-label">Почтовый индекс</label>
+                            <input asp-for="PostalCode" class="form-control" required />
+                            <span asp-validation-for="PostalCode" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input asp-for="IsDefault" class="form-check-input" type="checkbox" />
+                            <label asp-for="IsDefault" class="form-check-label">Сделать адресом по умолчанию</label>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label">Примечания</label>
+                            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Profile" class="btn btn-outline-secondary">Назад</a>
+                            <button type="submit" class="btn btn-primary">Добавить адрес</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

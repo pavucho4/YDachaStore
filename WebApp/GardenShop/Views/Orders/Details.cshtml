@@ -1,0 +1,132 @@
+@model Order
+@{
+    ViewData["Title"] = $"Заказ #{Model.Id}";
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Главная</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Orders" asp-action="Index">Мои заказы</a></li>
+            <li class="breadcrumb-item active">Заказ #@Model.Id</li>
+        </ol>
+    </nav>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">Заказ #@Model.Id</h5>
+                            <small class="text-muted">от @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        <span class="badge bg-@(GetStatusBadgeClass(Model.Status))">@GetStatusName(Model.Status)</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-3">Состав заказа</h6>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="img-fluid rounded" style="width: 80px;">
+                            <div class="ms-3 flex-grow-1">
+                                <h6 class="mb-1">@item.Product.Name</h6>
+                                <p class="text-muted mb-0">@item.Product.Category?.Name</p>
+                                <small class="text-muted">@item.Quantity x @item.UnitPrice.ToString("C")</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="h6">@item.TotalPrice.ToString("C")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h6 class="mb-3">Адрес доставки</h6>
+                    <p class="mb-1">@Model.Street</p>
+                    <p class="mb-1">@Model.City, @Model.Region</p>
+                    <p class="mb-0">@Model.PostalCode</p>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <p class="text-muted mb-0">@Model.Notes</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title mb-4">Информация о заказе</h6>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Товары (@Model.OrderItems.Sum(x => x.Quantity) шт.)</span>
+                        <span>@Model.TotalPrice.ToString("C")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Доставка</span>
+                        <span>Бесплатно</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="h6">Итого</span>
+                        <span class="h5">@Model.TotalPrice.ToString("C")</span>
+                    </div>
+
+                    @if (Model.Status == "Pending")
+                    {
+                        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Вы уверены, что хотите отменить заказ?');">
+                            <button type="submit" class="btn btn-danger w-100">Отменить заказ</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusBadgeClass(string status)
+    {
+        return status switch
+        {
+            "Pending" => "warning",
+            "Processing" => "info",
+            "Shipped" => "primary",
+            "Delivered" => "success",
+            "Cancelled" => "danger",
+            _ => "secondary"
+        };
+    }
+
+    private string GetStatusName(string status)
+    {
+        return status switch
+        {
+            "Pending" => "Ожидает обработки",
+            "Processing" => "В обработке",
+            "Shipped" => "Отправлен",
+            "Delivered" => "Доставлен",
+            "Cancelled" => "Отменен",
+            _ => status
+        };
+    }
+} 
